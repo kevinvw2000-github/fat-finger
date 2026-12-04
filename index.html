@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Type">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1112" media="(prefers-color-scheme: dark)">
+<title>Type Drill</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<style>
+/* VOICE: quiet, single-purpose drill
+   IDEA: a flashcard held up in front of you
+   PICTURE: the word itself, filling in letter by letter
+   COLOUR and TYPE: paper white / ink, green for right, red for a slip; system font (works offline)
+   LAYOUT: word in the top third so the keyboard never covers it */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1112);--ink:light-dark(#141618,#f2f3f4);--dim:light-dark(#c4c8cc,#3c4247);--soft:light-dark(#8a9096,#7a8188);--ok:light-dark(#1f9d55,#3ddc84);--bad:light-dark(#e0352b,#ff5a4f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.app{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top) + 14px) 20px 0}
+.top{width:100%;max-width:520px;display:flex;justify-content:flex-end;color:var(--soft);font-size:14px;height:20px}
+.stage{flex:none;height:30vh;min-height:170px;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;position:relative}
+.word{font-weight:700;font-size:clamp(44px,15vw,68px);letter-spacing:.04em;line-height:1;white-space:nowrap;color:var(--dim)}
+.word span.t{color:var(--ink)}
+.word.ok span{color:var(--ok)}
+.word.bad span{color:var(--bad)}
+.word.bad{animation:shake .32s}
+.word.ok{animation:pop .22s}
+@keyframes shake{20%{transform:translateX(-10px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(3px)}}
+@keyframes pop{50%{transform:scale(1.06)}}
+.bar{width:min(60vw,260px);height:3px;border-radius:2px;background:var(--dim);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--ink);transition:width .08s}
+.hint{color:var(--soft);font-size:15px;height:20px;transition:opacity .2s}
+.hint.off{opacity:0}
+#in{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;border:0;background:transparent;color:transparent;caret-color:transparent;outline:none}
+</style>
+<main class="app" id="app">
+  <div class="top"><span id="streak"></span></div>
+  <div class="stage">
+    <div class="word" id="word" aria-live="polite"></div>
+    <div class="bar"><i id="fill"></i></div>
+    <div class="hint" id="hint">tap to type</div>
+    <input id="in" type="text" inputmode="text" enterkeyhint="next" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" aria-label="Type the word">
+  </div>
+</main>
+<script>
+{
+const WORDS=("friend about after again always another answer around because before better between bottom bring brother build butter called change charge children city clean clear close color coming common country course dinner doctor dollar double during early earth enough even every family father figure finger finish first flower follow forest found fourth garden gather given glass going golden great green ground group growing happen happy heard heart heavy hello himself history holding house hundred inside island jacket judge kitchen knife known large later laugh learn letter light little living looking machine market matter maybe measure middle minute money month morning mother mountain move music myself never night nothing number often orange other outside paper parent people perfect person picture place planet please pocket point power pretty problem public question quick quiet rabbit rather really reason record remember return river rocket round school second seven shadow should silver simple single sister small smile something sound special spring square start station still stone story street strong summer sunday supper table teacher thank their there thing think though three through ticket today together tomorrow travel twelve under until upon valley very village visit voice wagon walking wanted water weather window winter woman wonder world write yellow yesterday young zipper apple basket candle dragon engine flight guitar hammer jungle kettle ladder magnet needle oyster pencil quarter rubber saddle tunnel umbrella velvet walnut")
+  .split(" ");
+const $=id=>document.getElementById(id);
+const wEl=$("word"),inp=$("in"),fill=$("fill"),hint=$("hint"),stEl=$("streak");
+let word="",streak=0,best=0,lock=false;
+try{best=+localStorage.getItem("td-best")||0}catch(e){}
+
+function pick(){let w;do{w=WORDS[Math.floor(Math.random()*WORDS.length)]}while(w===word);return w}
+function render(n){
+  wEl.innerHTML=[...word].map((c,i)=>`<span class="${i<n?"t":""}">${c}</span>`).join("");
+  fill.style.width=(n/word.length*100)+"%";
+}
+function showStreak(){stEl.textContent=streak?`${streak}${best>streak?"  ·  best "+best:""}`:(best?"best "+best:"")}
+function next(){word=pick();inp.value="";wEl.className="word";render(0)}
+
+function flash(cls,ms,after){
+  lock=true;wEl.className="word";void wEl.offsetWidth;wEl.className="word "+cls;
+  setTimeout(()=>{lock=false;inp.value="";after()},ms);
+}
+
+inp.addEventListener("input",()=>{
+  if(lock){inp.value="";return}
+  const v=inp.value.toLowerCase();
+  if(v.trim()===word){
+    streak++;if(streak>best){best=streak;try{localStorage.setItem("td-best",best)}catch(e){}}
+    render(word.length);showStreak();flash("ok",220,next);
+  }else if(word.startsWith(v)){
+    render(v.length);
+  }else{
+    streak=0;showStreak();render(word.length);inp.value="";
+    flash("bad",340,()=>{wEl.className="word";render(0)});
+  }
+});
+inp.addEventListener("keydown",e=>{if(e.key==="Enter")e.preventDefault()});
+inp.addEventListener("focus",()=>hint.classList.add("off"));
+inp.addEventListener("blur",()=>hint.classList.remove("off"));
+$("app").addEventListener("pointerdown",e=>{if(e.target!==inp){e.preventDefault();inp.focus()}});
+
+next();showStreak();
+setTimeout(()=>inp.focus(),50);
+
+// Offline support: cache the app after the first visit (GitHub Pages only; ignored elsewhere)
+if("serviceWorker" in navigator&&location.protocol==="https:"){
+  navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+}
+</script>
+</body>
+</html>
