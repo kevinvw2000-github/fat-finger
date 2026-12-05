@@ -1,6 +1,6 @@
 {
-  "name": "Type Drill",
-  "short_name": "Type",
+  "name": "Fat Finger",
+  "short_name": "Fat Finger",
   "description": "A minimal typing drill: type the word, any slip starts it over.",
   "start_url": "./",
   "scope": "./",

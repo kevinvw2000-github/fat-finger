@@ -1,6 +1,6 @@
-# Type Drill
+# Fat Finger
 
-**▶ [Open the app](https://kevinvw2000-github.github.io/type-drill/)** (runs in your browser; nothing to install)
+**▶ [Open the app](https://kevinvw2000-github.github.io/fat-finger/)** (runs in your browser; nothing to install)
 
 A minimal typing drill for phones, built to cut down on fat-fingered typos. It shows one common word. You type
 it. One wrong letter and the word flashes red and clears, so you start it again. Get it right and the next word
@@ -35,7 +35,7 @@ of the script, so it's easy to swap in your own words.
 
 To run it locally, open `index.html` in a browser (offline caching only switches on over HTTPS).
 
-When you change `index.html`, bump `CACHE` in `sw.js` (for example `type-drill-v2`) so phones that already
+When you change `index.html`, bump `CACHE` in `sw.js` (for example `fat-finger-v2`) so phones that already
 installed it get the update promptly.
 
 ## License
