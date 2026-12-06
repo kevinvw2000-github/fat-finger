@@ -11,10 +11,28 @@ appears. That's the whole app.
 1. Open the link on your iPhone in Safari.
 2. Tap **Share → Add to Home Screen**. It then opens full screen like any other app, and works offline after the
    first launch.
-3. Tap the word to bring up the keyboard and start typing.
+3. Tap anywhere to bring up the keyboard and start typing.
 
 Letters fill in as you type them correctly, with a thin progress bar underneath. The faint number in the top
-corner is your current streak of words in a row, followed by your best streak (kept on your phone only).
+right corner is your current streak of words in a row, followed by your best streak (kept on your phone only).
+
+Hitting **delete** counts as a slip too. You never need it on purpose (any typo restarts the word), and on the
+iPhone keyboard it sits right next to M and just below L, so it's one of the easiest keys to hit by accident.
+
+## Missed keys map
+
+Tap the small keyboard icon in the top left corner to see a heat map of your slips, laid out like the iPhone
+keyboard. Pale amber means few misses and deep red means many.
+
+- **Keys I aim for** shades each letter by how often you miss it when it's the letter you need: misses divided
+  by tries, so common letters like E don't look worse just because they come up more. A key is shaded only
+  after 10 tries; before that it shows a dash.
+- **Keys I hit instead** shades the keys your thumb actually lands on by mistake, including delete.
+- Tap any key for details, such as "L: missed 9 of 24 tries (38%). Usually hit Delete instead (9×)."
+- Switch between **All time** and **This session**, or reset everything at the bottom.
+
+The map shows which letter iOS registered, not exactly where your thumb touched the glass, since a web page
+can't see touch positions on the system keyboard. All stats are stored on your phone only.
 
 Autocorrect and auto-capitalization are turned off. iOS may still show the predictive-text bar; tapping a
 suggestion counts as typing the word. To practise without it, turn off **Predictive** in

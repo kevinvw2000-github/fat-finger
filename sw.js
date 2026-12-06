@@ -1,6 +1,6 @@
 // Fat Finger service worker: serve from cache so the app opens offline,
 // and refresh the cache in the background so pushed updates arrive on the next launch.
-const CACHE = "fat-finger-v3";
+const CACHE = "fat-finger-v4";
 const FILES = ["./", "index.html", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", (e) => {

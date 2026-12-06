@@ -30,7 +30,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,
 <body>
 <style>
 .app{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top) + 14px) 20px 0}
-.top{width:100%;max-width:520px;display:flex;justify-content:flex-end;color:var(--soft);font-size:14px;height:20px}
+.top{width:100%;max-width:520px;display:flex;justify-content:space-between;align-items:center;color:var(--soft);font-size:14px;height:44px;margin-top:-12px}
+.icon{width:44px;height:44px;margin-left:-12px;display:grid;place-items:center;border:0;background:none;color:var(--soft);padding:0;cursor:pointer;border-radius:10px}
+.icon:focus-visible{outline:2px solid var(--ink)}
 .stage{flex:none;height:30vh;min-height:170px;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;position:relative}
 .word{font-weight:700;font-size:clamp(44px,15vw,68px);letter-spacing:.04em;line-height:1;white-space:nowrap;color:var(--dim)}
 .word span.t{color:var(--ink)}
@@ -47,7 +49,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,
 #in{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;border:0;background:transparent;color:transparent;caret-color:transparent;outline:none}
 </style>
 <main class="app" id="app">
-  <div class="top"><span id="streak"></span></div>
+  <div class="top">
+    <button class="icon" id="mapBtn" aria-label="Missed keys map"><svg width="22" height="16" viewBox="0 0 22 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1" y="1" width="20" height="14" rx="2.5"/><path d="M5 5.5h.01M9 5.5h.01M13 5.5h.01M17 5.5h.01M5 9h.01M9 9h.01M13 9h.01M17 9h.01M7 12h8" stroke-linecap="round" stroke-width="1.9"/></svg></button>
+    <span id="streak"></span>
+  </div>
   <div class="stage">
     <div class="word" id="word" aria-live="polite"></div>
     <div class="bar"><i id="fill"></i></div>
@@ -55,6 +60,49 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,
     <input id="in" type="text" inputmode="text" enterkeyhint="next" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" aria-label="Type the word">
   </div>
 </main>
+
+<style>
+.sheet{position:fixed;inset:0;background:var(--bg);overflow-y:auto;z-index:5;padding:calc(env(safe-area-inset-top) + 8px) 16px calc(env(safe-area-inset-bottom) + 24px);-webkit-user-select:none;user-select:none}
+.sheet[hidden]{display:none}
+.sh{max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.sh header{display:flex;justify-content:space-between;align-items:center;min-height:44px}
+.sh h2{margin:0;font-size:22px;font-weight:700}
+.txt{border:0;background:none;color:var(--ink);font:600 16px/1 inherit;font-family:inherit;padding:12px 4px;cursor:pointer}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--key);border-radius:10px;padding:3px;gap:3px}
+.seg button{border:0;background:none;color:var(--soft);font:500 15px/1 inherit;font-family:inherit;min-height:38px;border-radius:8px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.sum{margin:2px 0 0;font-size:15px;color:var(--ink);min-height:21px}
+.kb{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:6px 5px;padding:10px 4px;background:var(--well);border-radius:12px}
+.k{grid-column:span 2;height:52px;border:0;border-radius:7px;background:var(--key);color:var(--ink);font-family:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0;cursor:pointer;box-shadow:0 1px 0 rgba(0,0,0,.18)}
+.k b{font-size:19px;font-weight:600;line-height:1;text-transform:uppercase}
+.k small{font-size:10px;line-height:1;opacity:.85;font-variant-numeric:tabular-nums}
+.k.na{color:var(--soft)}
+.k.sel{outline:2.5px solid var(--ink);outline-offset:1px}
+.k.r2{grid-column:2/span 2}
+.k.fn{grid-column:1/span 3;margin-right:4px;cursor:default;color:var(--soft);background:var(--fn)}
+.k.wide{grid-column:span 3;margin-left:4px}
+.k.wide b{text-transform:none;font-size:18px}
+.detail{margin:0;font-size:15px;color:var(--soft);min-height:42px}
+.legend{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;font-size:13px;color:var(--soft)}
+.ramp{display:inline-block;width:110px;height:10px;border-radius:5px;background:linear-gradient(90deg,#fdecc8,#fbc77a,#f59440,#e05a2b,#b3261e);vertical-align:middle;margin:0 6px}
+.sw{display:inline-block;width:14px;height:10px;border-radius:3px;background:var(--key);border:1px solid var(--dim);vertical-align:middle;margin-right:6px}
+.reset{align-self:flex-start;border:0;background:none;color:var(--bad);font:500 15px/1 inherit;font-family:inherit;padding:12px 0;cursor:pointer}
+.note{margin:0;font-size:13px;color:var(--soft)}
+:root{--key:light-dark(#eceef0,#2a2e31);--well:light-dark(#d6d9dc,#16191b);--fn:light-dark(#c3c7cb,#1f2326)}
+</style>
+<section class="sheet" id="sheet" hidden aria-label="Missed keys">
+  <div class="sh">
+    <header><h2>Missed keys</h2><button class="txt" id="close">Done</button></header>
+    <div class="seg" id="viewSeg"><button data-v="aim" aria-pressed="true">Keys I aim for</button><button data-v="hit" aria-pressed="false">Keys I hit instead</button></div>
+    <div class="seg" id="spanSeg"><button data-s="all" aria-pressed="true">All time</button><button data-s="ses" aria-pressed="false">This session</button></div>
+    <p class="sum" id="sum"></p>
+    <div class="kb" id="kb"></div>
+    <p class="detail" id="detail"></p>
+    <div class="legend"><span>fewer misses<span class="ramp"></span>more</span><span><span class="sw"></span>not enough tries yet</span></div>
+    <p class="note">Shows which letter iOS registered, not exactly where your thumb touched. Stats stay on this phone.</p>
+    <button class="reset" id="reset">Reset all stats</button>
+  </div>
+</section>
 <script>
 {
 const WORDS=("friend about after again always another answer around because before better between bottom bring brother build butter called change charge children city clean clear close color coming common country course dinner doctor dollar double during early earth enough even every family father figure finger finish first flower follow forest found fourth garden gather given glass going golden great green ground group growing happen happy heard heart heavy hello himself history holding house hundred inside island jacket judge kitchen knife known large later laugh learn letter light little living looking machine market matter maybe measure middle minute money month morning mother mountain move music myself never night nothing number often orange other outside paper parent people perfect person picture place planet please pocket point power pretty problem public question quick quiet rabbit rather really reason record remember return river rocket round school second seven shadow should silver simple single sister small smile something sound special spring square start station still stone story street strong summer sunday supper table teacher thank their there thing think though three through ticket today together tomorrow travel twelve under until upon valley very village visit voice wagon walking wanted water weather window winter woman wonder world write yellow yesterday young zipper apple basket candle dragon engine flight guitar hammer jungle kettle ladder magnet needle oyster pencil quarter rubber saddle tunnel umbrella velvet walnut")
@@ -70,25 +118,59 @@ function render(n){
   fill.style.width=(n/word.length*100)+"%";
 }
 function showStreak(){stEl.textContent=streak?`${streak}${best>streak?"  ·  best "+best:""}`:(best?"best "+best:"")}
-function next(){word=pick();inp.value="";wEl.className="word";render(0)}
+function next(){word=pick();inp.value="";done=0;wEl.className="word";render(0)}
+
+// ---- Miss tracking: per letter, how often it was expected (n) and missed (m),
+// which letters got hit by mistake (hit), and expected→typed pairs (sw).
+const blank=()=>({n:{},m:{},hit:{},sw:{}});
+let all=blank(),ses=blank(),done=0;
+try{const s=JSON.parse(localStorage.getItem("ff-stats"));if(s&&s.n)all=Object.assign(blank(),s)}catch(e){}
+const save=()=>{try{localStorage.setItem("ff-stats",JSON.stringify(all))}catch(e){}};
+const inc=(o,k)=>{o[k]=(o[k]||0)+1};
+function good(from,to){for(let i=from;i<to;i++)for(const s of[all,ses])inc(s.n,word[i])}
+function miss(exp,got){
+  for(const s of[all,ses]){
+    inc(s.n,exp);inc(s.m,exp);
+    if(/^[a-z⌫]$/.test(got)){inc(s.hit,got);inc(s.sw,exp+got)}
+  }
+  save();
+}
 
 function flash(cls,ms,after){
   lock=true;wEl.className="word";void wEl.offsetWidth;wEl.className="word "+cls;
   setTimeout(()=>{lock=false;inp.value="";after()},ms);
 }
 
-inp.addEventListener("input",()=>{
+// A slip: reset the word, break the streak.
+function fail(){
+  done=0;streak=0;showStreak();render(word.length);inp.value="";
+  flash("bad",340,()=>{wEl.className="word";render(0)});
+}
+// Delete is right next to M and L on the iPhone keyboard, so an accidental
+// delete counts as a slip on the letter you were aiming for.
+function slipDelete(){
+  if(!typed){typed=true;updateHint()}
+  if(lock)return;
+  miss(word[done]||word[0],"⌫");fail();
+}
+inp.addEventListener("keydown",e=>{if(e.key==="Backspace"){e.preventDefault();slipDelete()}});
+inp.addEventListener("input",e=>{
   if(!typed){typed=true;updateHint()}
   if(lock){inp.value="";return}
+  if(e.inputType&&e.inputType.startsWith("delete")){slipDelete();return}
   const v=inp.value.toLowerCase();
   if(v.trim()===word){
+    good(done,word.length);save();
     streak++;if(streak>best){best=streak;try{localStorage.setItem("td-best",best)}catch(e){}}
     render(word.length);showStreak();flash("ok",220,next);
   }else if(word.startsWith(v)){
-    render(v.length);
+    if(v.length>done)good(done,v.length);
+    done=v.length;render(v.length);
   }else{
-    streak=0;showStreak();render(word.length);inp.value="";
-    flash("bad",340,()=>{wEl.className="word";render(0)});
+    let j=0;while(j<v.length&&v[j]===word[j])j++;
+    if(j>done)good(done,j);
+    if(j<word.length)miss(word[j],v[j]);
+    fail();
   }
 });
 inp.addEventListener("keydown",e=>{if(e.key==="Enter")e.preventDefault()});
@@ -108,10 +190,82 @@ if(vv)vv.addEventListener("resize",updateHint);
 // Any tap opens the keyboard. If the box already has focus without a keyboard,
 // blur it first so the tap's focus() is a fresh one iOS will honour.
 $("app").addEventListener("pointerdown",e=>{
-  if(e.target===inp)return;
+  if(e.target===inp||e.target.closest("#mapBtn"))return;
   e.preventDefault();
   if(document.activeElement===inp)inp.blur();
   inp.focus();
+});
+
+// ---- Missed-keys map
+const ROWS=["qwertyuiop","asdfghjkl","zxcvbnm"],MIN=10,MAXRATE=.25;
+const HEAT=["#fdecc8","#fbc77a","#f59440","#e05a2b","#b3261e"];
+const sheet=$("sheet"),kb=$("kb"),sum=$("sum"),detail=$("detail"),resetBtn=$("reset");
+let view="aim",span="all",sel="";
+const U=c=>c.toUpperCase(),NAME=c=>c==="⌫"?"Delete":U(c),pct=x=>Math.round(x*100)+"%";
+function topSwap(s,k,byExp){ // most common partner for key k
+  let bk="",bv=0;
+  for(const p in s.sw){const [e,g]=p;if((byExp?e:g)!==k)continue;if(s.sw[p]>bv){bv=s.sw[p];bk=byExp?g:e}}
+  return bv?[bk,bv]:null;
+}
+function drawMap(){
+  const s=span==="all"?all:ses;
+  const totalMiss=Object.values(s.hit).reduce((a,b)=>a+b,0);
+  const maxHit=Math.max(0,...Object.values(s.hit));
+  const key=(c,extra)=>{
+    const n=s.n[c]||0,m=s.m[c]||0,h=s.hit[c]||0,del=c==="⌫";
+    let t=0,na=false,lab="";
+    if(view==="aim"){if(!del){na=n<MIN;t=na?0:Math.min(m/n/MAXRATE,1);lab=na?"–":pct(m/(n||1))}}
+    else{na=totalMiss<MIN;t=na||!maxHit?0:h/maxHit;lab=na?"–":(h?"×"+h:"")}
+    const step=t>0?Math.min(HEAT.length-1,Math.ceil(t*HEAT.length)-1):-1;
+    const st=step>=0?`background:${HEAT[step]};color:${step>=3?"#fff":"#2a1a0a"}`:"";
+    const cls="k"+(extra||"")+(na?" na":"")+(c===sel?" sel":"");
+    return `<button class="${cls}" data-k="${c}" style="${st}" aria-label="${NAME(c)} ${lab}"><b>${c}</b><small>${lab}</small></button>`;
+  };
+  kb.innerHTML=ROWS.map((row,r)=>(r===2?`<div class="k fn" aria-hidden="true"><b>⇧</b></div>`:"")
+    +[...row].map((c,i)=>key(c,i===0&&r===1?" r2":"")).join("")
+    +(r===2?key("⌫"," wide"):"")).join("");
+  // summary line
+  if(view==="aim"){
+    const top=[...ROWS.join("")].filter(c=>(s.n[c]||0)>=MIN&&(s.m[c]||0)>0)
+      .sort((a,b)=>s.m[b]/s.n[b]-s.m[a]/s.n[a]).slice(0,3);
+    sum.textContent=top.length?"Trouble keys: "+top.map(c=>`${U(c)} ${pct(s.m[c]/s.n[c])}`).join("  ·  ")
+      :(Object.keys(s.n).length?`No trouble keys yet. Each key is shaded after ${MIN} tries.`:"No typing recorded yet.");
+  }else{
+    const top=Object.entries(s.sw).sort((a,b)=>b[1]-a[1]).slice(0,3);
+    sum.textContent=top.length?"Most common slips: "+top.map(([p,v])=>`${NAME(p[0])}→${NAME(p[1])} ×${v}`).join("  ·  ")
+      :"No slips recorded yet.";
+    if(top.length&&totalMiss<MIN)sum.textContent+=`  (shading starts after ${MIN} slips)`;
+  }
+  // detail for the tapped key
+  if(!sel){detail.textContent="Tap a key for details.";return}
+  const n=s.n[sel]||0,m=s.m[sel]||0,h=s.hit[sel]||0;
+  if(view==="aim"&&sel==="⌫"){
+    detail.textContent=`Delete: hit by mistake ${h} time${h===1?"":"s"}. Switch to "Keys I hit instead" to see it shaded.`;
+  }else if(view==="aim"){
+    const sw=topSwap(s,sel,true);
+    detail.textContent=n?`${U(sel)}: missed ${m} of ${n} tries (${pct(m/n)}).`+(sw?` Usually hit ${NAME(sw[0])} instead (${sw[1]}×).`:"")+(n<MIN?` Needs ${MIN-n} more tries to be shaded.`:"")
+      :`${U(sel)}: not typed yet.`;
+  }else{
+    const sw=topSwap(s,sel,false);
+    detail.textContent=h?`${NAME(sel)}: hit by mistake ${h} time${h>1?"s":""}`+(sw?`, mostly when aiming for ${U(sw[0])} (${sw[1]}×).`:".")
+      :`${NAME(sel)}: never hit by mistake.`;
+  }
+}
+function seg(id,attr,set){
+  $(id).addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+    for(const x of $(id).children)x.setAttribute("aria-pressed",x===b);set(b.dataset[attr]);drawMap()});
+}
+seg("viewSeg","v",v=>view=v);
+seg("spanSeg","s",v=>span=v);
+kb.addEventListener("click",e=>{const b=e.target.closest(".k");if(!b)return;sel=sel===b.dataset.k?"":b.dataset.k;drawMap()});
+$("mapBtn").addEventListener("click",()=>{inp.blur();sel="";drawMap();sheet.hidden=false;sheet.scrollTop=0});
+$("close").addEventListener("click",()=>{sheet.hidden=true;resetArm(false);if(!touch)inp.focus()});
+let armT=0;
+function resetArm(on){clearTimeout(armT);resetBtn.dataset.armed=on?"1":"";resetBtn.textContent=on?"Tap again to erase all stats":"Reset all stats";
+  if(on)armT=setTimeout(()=>resetArm(false),3000)}
+resetBtn.addEventListener("click",()=>{
+  if(!resetBtn.dataset.armed){resetArm(true);return}
+  all=blank();ses=blank();save();resetArm(false);sel="";drawMap();
 });
 
 next();showStreak();
