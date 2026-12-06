@@ -31,6 +31,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,
 <style>
 .app{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top) + 14px) 20px 0}
 .top{width:100%;max-width:520px;display:flex;justify-content:space-between;align-items:center;color:var(--soft);font-size:14px;height:44px;margin-top:-12px}
+.grow{flex:1}
+.icon+.icon{margin-left:-4px}
 .icon{width:44px;height:44px;margin-left:-12px;display:grid;place-items:center;border:0;background:none;color:var(--soft);padding:0;cursor:pointer;border-radius:10px}
 .icon:focus-visible{outline:2px solid var(--ink)}
 .stage{flex:none;height:30vh;min-height:170px;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;position:relative}
@@ -51,6 +53,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,
 <main class="app" id="app">
   <div class="top">
     <button class="icon" id="mapBtn" aria-label="Missed keys map"><svg width="22" height="16" viewBox="0 0 22 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1" y="1" width="20" height="14" rx="2.5"/><path d="M5 5.5h.01M9 5.5h.01M13 5.5h.01M17 5.5h.01M5 9h.01M9 9h.01M13 9h.01M17 9h.01M7 12h8" stroke-linecap="round" stroke-width="1.9"/></svg></button>
+    <button class="icon" id="helpBtn" aria-label="How to use Fat Finger"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="9.2"/><path d="M8.4 8.6a2.7 2.7 0 0 1 5.2.9c0 1.8-2.6 2.3-2.6 3.9" stroke-linecap="round"/><circle cx="11" cy="15.9" r=".6" fill="currentColor" stroke="none"/></svg></button>
+    <span class="grow"></span>
     <span id="streak"></span>
   </div>
   <div class="stage">
@@ -101,6 +105,53 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,
     <div class="legend"><span>fewer misses<span class="ramp"></span>more</span><span><span class="sw"></span>not enough tries yet</span></div>
     <p class="note">Shows which letter iOS registered, not exactly where your thumb touched. Stats stay on this phone.</p>
     <button class="reset" id="reset">Reset all stats</button>
+  </div>
+</section>
+<style>
+.help h3{margin:10px 0 2px;font-size:17px;font-weight:700}
+.help p,.help li{margin:0;font-size:16px;line-height:1.5;color:var(--ink)}
+.help ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+.help .ic{display:inline-grid;place-items:center;vertical-align:-3px;color:var(--soft)}
+.help .ex{color:var(--soft)}
+</style>
+<section class="sheet" id="help" hidden aria-label="How to use Fat Finger">
+  <div class="sh help">
+    <header><h2>How it works</h2><button class="txt" id="helpClose">Done</button></header>
+    <p>Type the word on screen, exactly. That's the whole game.</p>
+
+    <h3>Typing</h3>
+    <ul>
+      <li>Tap anywhere to bring up the keyboard.</li>
+      <li>Letters turn dark as you type them correctly, and the bar under the word fills up.</li>
+      <li>Finish the word and it flashes green, then a new word appears.</li>
+    </ul>
+
+    <h3>Slips</h3>
+    <ul>
+      <li>One wrong letter and the word flashes red and clears. Start that word again.</li>
+      <li>Delete counts as a slip too. You never need it here, and it sits right next to M and L, so it's easy to hit by accident.</li>
+    </ul>
+
+    <h3>Streak</h3>
+    <p>The number in the top right is how many words in a row you've typed cleanly, then your best streak.</p>
+
+    <h3>Missed keys map <span class="ic"><svg width="20" height="15" viewBox="0 0 22 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1" y="1" width="20" height="14" rx="2.5"/><path d="M5 5.5h.01M9 5.5h.01M13 5.5h.01M17 5.5h.01M5 9h.01M9 9h.01M13 9h.01M17 9h.01M7 12h8" stroke-linecap="round" stroke-width="1.9"/></svg></span></h3>
+    <ul>
+      <li>Tap the keyboard icon in the top left to see which keys you miss, as a heat map. Pale amber is a few misses; deep red is a lot.</li>
+      <li><b>Keys I aim for</b>: how often you miss each letter when you need it. A key is shaded after 10 tries.</li>
+      <li><b>Keys I hit instead</b>: where your thumb actually lands by mistake, including delete.</li>
+      <li>Tap a key for details, like <span class="ex">"L: missed 9 of 24 tries. Usually hit Delete instead."</span></li>
+    </ul>
+
+    <h3>Put it on your Home Screen</h3>
+    <p>In Safari, tap Share, then <b>Add to Home Screen</b>. It opens full screen like an app and works offline.</p>
+
+    <h3>Tips</h3>
+    <ul>
+      <li>Accuracy first. Slow down until words come out clean, and the speed comes on its own.</li>
+      <li>If the word suggestions above the keyboard tempt you, you can turn off <b>Predictive</b> in Settings → General → Keyboard (this affects every app).</li>
+    </ul>
+    <p class="note">Your stats stay on this phone. Nothing is sent anywhere.</p>
   </div>
 </section>
 <script>
@@ -190,7 +241,7 @@ if(vv)vv.addEventListener("resize",updateHint);
 // Any tap opens the keyboard. If the box already has focus without a keyboard,
 // blur it first so the tap's focus() is a fresh one iOS will honour.
 $("app").addEventListener("pointerdown",e=>{
-  if(e.target===inp||e.target.closest("#mapBtn"))return;
+  if(e.target===inp||e.target.closest(".icon"))return;
   e.preventDefault();
   if(document.activeElement===inp)inp.blur();
   inp.focus();
@@ -260,6 +311,9 @@ seg("spanSeg","s",v=>span=v);
 kb.addEventListener("click",e=>{const b=e.target.closest(".k");if(!b)return;sel=sel===b.dataset.k?"":b.dataset.k;drawMap()});
 $("mapBtn").addEventListener("click",()=>{inp.blur();sel="";drawMap();sheet.hidden=false;sheet.scrollTop=0});
 $("close").addEventListener("click",()=>{sheet.hidden=true;resetArm(false);if(!touch)inp.focus()});
+const help=$("help");
+$("helpBtn").addEventListener("click",()=>{inp.blur();help.hidden=false;help.scrollTop=0});
+$("helpClose").addEventListener("click",()=>{help.hidden=true;if(!touch)inp.focus()});
 let armT=0;
 function resetArm(on){clearTimeout(armT);resetBtn.dataset.armed=on?"1":"";resetBtn.textContent=on?"Tap again to erase all stats":"Reset all stats";
   if(on)armT=setTimeout(()=>resetArm(false),3000)}

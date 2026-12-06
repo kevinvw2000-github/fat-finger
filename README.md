@@ -11,7 +11,7 @@ appears. That's the whole app.
 1. Open the link on your iPhone in Safari.
 2. Tap **Share → Add to Home Screen**. It then opens full screen like any other app, and works offline after the
    first launch.
-3. Tap anywhere to bring up the keyboard and start typing.
+3. Tap anywhere to bring up the keyboard and start typing. Tap the **?** in the top left any time for instructions.
 
 Letters fill in as you type them correctly, with a thin progress bar underneath. The faint number in the top
 right corner is your current streak of words in a row, followed by your best streak (kept on your phone only).
