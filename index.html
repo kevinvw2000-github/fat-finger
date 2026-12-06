@@ -61,7 +61,7 @@ const WORDS=("friend about after again always another answer around because befo
   .split(" ");
 const $=id=>document.getElementById(id);
 const wEl=$("word"),inp=$("in"),fill=$("fill"),hint=$("hint"),stEl=$("streak");
-let word="",streak=0,best=0,lock=false;
+let word="",streak=0,best=0,lock=false,typed=false;
 try{best=+localStorage.getItem("td-best")||0}catch(e){}
 
 function pick(){let w;do{w=WORDS[Math.floor(Math.random()*WORDS.length)]}while(w===word);return w}
@@ -78,6 +78,7 @@ function flash(cls,ms,after){
 }
 
 inp.addEventListener("input",()=>{
+  if(!typed){typed=true;updateHint()}
   if(lock){inp.value="";return}
   const v=inp.value.toLowerCase();
   if(v.trim()===word){
@@ -91,12 +92,31 @@ inp.addEventListener("input",()=>{
   }
 });
 inp.addEventListener("keydown",e=>{if(e.key==="Enter")e.preventDefault()});
-inp.addEventListener("focus",()=>hint.classList.add("off"));
-inp.addEventListener("blur",()=>hint.classList.remove("off"));
-$("app").addEventListener("pointerdown",e=>{if(e.target!==inp){e.preventDefault();inp.focus()}});
+// Hint: phones only open the keyboard on a tap, and can give the box focus with no keyboard.
+// So on touch screens the hint hides only once the keyboard is really up (the visible area
+// shrinks) or you have typed something; on a computer, focus alone is enough.
+const touch=matchMedia("(pointer:coarse)").matches;
+const vv=window.visualViewport;
+function updateHint(){
+  const focused=document.activeElement===inp;
+  const kb=!touch||typed||(vv&&vv.height<window.innerHeight-120);
+  hint.classList.toggle("off",focused&&kb);
+}
+inp.addEventListener("focus",updateHint);
+inp.addEventListener("blur",()=>{typed=false;updateHint()});
+if(vv)vv.addEventListener("resize",updateHint);
+// Any tap opens the keyboard. If the box already has focus without a keyboard,
+// blur it first so the tap's focus() is a fresh one iOS will honour.
+$("app").addEventListener("pointerdown",e=>{
+  if(e.target===inp)return;
+  e.preventDefault();
+  if(document.activeElement===inp)inp.blur();
+  inp.focus();
+});
 
 next();showStreak();
-setTimeout(()=>inp.focus(),50);
+// Only focus on load where a keyboard is already there (computers); phones need the tap.
+if(!touch)setTimeout(()=>inp.focus(),50);
 
 // Offline support: cache the app after the first visit (GitHub Pages only; ignored elsewhere)
 if("serviceWorker" in navigator&&location.protocol==="https:"){
